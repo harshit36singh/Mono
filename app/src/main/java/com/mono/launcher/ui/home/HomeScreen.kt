@@ -53,6 +53,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import com.mono.launcher.data.RailStyle
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -266,6 +267,19 @@ private fun Favorites(state: HomeUiState, actions: HomeActions, launch: (AppEntr
         if (settings.haptics) haptic.tick()
     }
 
+    /** Reordering without a drag, for screen-reader and switch users. */
+    fun moveActions(key: AppKey): List<CustomAccessibilityAction> {
+        val idx = order.indexOf(key)
+        fun move(to: Int): Boolean {
+            actions.reorderFavorites(order.toMutableList().apply { add(to, removeAt(idx)) })
+            return true
+        }
+        return buildList {
+            if (idx > 0) add(CustomAccessibilityAction("Move up") { move(idx - 1) })
+            if (idx < order.lastIndex) add(CustomAccessibilityAction("Move down") { move(idx + 1) })
+        }
+    }
+
     Column(Modifier.fillMaxWidth()) {
         order.forEach { key ->
             val app = byKey[key] ?: return@forEach
@@ -277,6 +291,7 @@ private fun Favorites(state: HomeUiState, actions: HomeActions, launch: (AppEntr
                 fontScale = settings.fontScale,
                 onOpenNotification = { actions.openNotification(app) },
                 onDismissNotification = { actions.dismissNotification(app.packageName) },
+                extraActions = moveActions(key),
                 modifier = Modifier
                     .zIndex(if (isDragged) 1f else 0f)
                     .graphicsLayer {

@@ -202,7 +202,8 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, onGo: () -> Un
                 Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = "Clear search") { onQuery("") },
+                    .clickable(role = Role.Button) { onQuery("") }
+                    .semantics { contentDescription = "Clear search" },
                 contentAlignment = Alignment.Center,
             ) { LineIcon(Icons.Close, 18.dp, c.onSurfaceVariant) }
         }

@@ -52,6 +52,7 @@ fun AppRow(
     onOpenNotification: () -> Unit,
     onDismissNotification: () -> Unit,
     modifier: Modifier = Modifier,
+    extraActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val colors = MaterialTheme.colorScheme
     val description = buildString {
@@ -69,12 +70,11 @@ fun AppRow(
         modifier
             .semantics(mergeDescendants = true) {
                 contentDescription = description
-                if (notification != null) {
-                    customActions = listOf(
-                        CustomAccessibilityAction("Open notification") { onOpenNotification(); true },
-                        CustomAccessibilityAction("Dismiss notification") { onDismissNotification(); true },
-                    )
-                }
+                val notificationActions = if (notification == null) emptyList() else listOf(
+                    CustomAccessibilityAction("Open notification") { onOpenNotification(); true },
+                    CustomAccessibilityAction("Dismiss notification") { onDismissNotification(); true },
+                )
+                customActions = notificationActions + extraActions
             }
             .padding(vertical = 6.dp),
     ) {

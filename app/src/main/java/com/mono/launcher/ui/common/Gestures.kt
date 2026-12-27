@@ -6,6 +6,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import kotlin.math.abs
 
 private const val TAP = 0
@@ -28,7 +33,12 @@ fun Modifier.rowGestures(
     onDragStart: (() -> Unit)? = null,
     onDrag: ((Float) -> Unit)? = null,
     onDragEnd: (() -> Unit)? = null,
-): Modifier = pointerInput(key) {
+): Modifier = semantics {
+    // Raw pointer input is invisible to TalkBack and Switch Access, so declare the actions too.
+    role = Role.Button
+    onClick { onTap(); true }
+    onLongClick(label = "More options") { onLongPress(); true }
+}.pointerInput(key) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (down.isConsumed) return@awaitEachGesture
