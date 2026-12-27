@@ -1,9 +1,11 @@
 package com.mono.launcher.ui.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,24 +26,32 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -50,8 +60,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.mono.launcher.data.AppEntry
 import com.mono.launcher.data.AppKey
+import com.mono.launcher.data.FuzzyMatcher
 import com.mono.launcher.data.MAX_FAVORITES
 import com.mono.launcher.notifications.MonoNotificationListener
+import com.mono.launcher.system.SuggestedFavorites
 import com.mono.launcher.system.SystemActions
 import com.mono.launcher.ui.common.CountBadge
 import com.mono.launcher.ui.common.Icons
@@ -62,12 +74,24 @@ import com.mono.launcher.ui.common.PrimaryButton
 import com.mono.launcher.ui.common.RoundCheck
 import com.mono.launcher.ui.common.TextAction
 import com.mono.launcher.ui.theme.Mono
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Three steps: pick favorites → notification access → set as default launcher. */
 @Composable
 fun OnboardingScreen(apps: List<AppEntry>, onDone: (List<AppKey>) -> Unit) {
     var step by rememberSaveable { mutableIntStateOf(0) }
-    val picked = remember { mutableStateListOf<AppKey>() }
+    // Saved, because Android may recreate the screen while the user is in system settings.
+    val picked = rememberSaveable(saver = AppKeysSaver) { mutableStateListOf<AppKey>() }
+    var suggested by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    LaunchedEffect(apps.isEmpty()) {
+        if (suggested || apps.isEmpty()) return@LaunchedEffect
+        val keys = withContext(Dispatchers.Default) { SuggestedFavorites.find(context, apps) }
+        if (picked.isEmpty()) picked.addAll(keys)
+        suggested = true
+    }
+    BackHandler(enabled = step > 0) { step-- }
 
     Column(
         Modifier
@@ -78,12 +102,19 @@ fun OnboardingScreen(apps: List<AppEntry>, onDone: (List<AppKey>) -> Unit) {
     ) {
         StepHeader(step)
         when (step) {
-            0 -> PickFavorites(apps, picked) { step = 1 }
+            0 -> PickFavorites(apps, picked, suggested) { step = 1 }
             1 -> NotificationStep { step = 2 }
             else -> DefaultStep { onDone(picked.toList()) }
         }
     }
 }
+
+private val AppKeysSaver = listSaver<SnapshotStateList<AppKey>, String>(
+    save = { keys -> keys.flatMap { listOf(it.packageName, it.activityName, it.userSerial.toString()) } },
+    restore = { flat ->
+        mutableStateListOf<AppKey>().apply { flat.chunked(3).forEach { (p, a, u) -> add(AppKey(p, a, u.toLong())) } }
+    },
+)
 
 @Composable
 private fun StepHeader(step: Int) {
@@ -104,28 +135,38 @@ private fun StepHeader(step: Int) {
 }
 
 @Composable
-private fun ColumnScope.PickFavorites(apps: List<AppEntry>, picked: MutableList<AppKey>, onNext: () -> Unit) {
+private fun ColumnScope.PickFavorites(apps: List<AppEntry>, picked: MutableList<AppKey>, suggested: Boolean, onNext: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val sorted = remember(apps) {
-        apps.sortedWith(compareByDescending<AppEntry> { it.launchCount }.thenBy { it.displayLabel.lowercase() })
+    var query by rememberSaveable { mutableStateOf("") }
+    // Suggested apps lead the list; ticking one later doesn't make rows jump around.
+    val sorted = remember(apps, suggested) {
+        val first = picked.toSet()
+        apps.sortedWith(compareByDescending<AppEntry> { it.key in first }.thenBy { it.displayLabel.lowercase() })
+    }
+    val shown = remember(sorted, query) {
+        if (query.isBlank()) sorted else FuzzyMatcher.rank(query, sorted, { it.displayLabel }, { it.launchCount })
     }
     Row(Modifier.fillMaxWidth().padding(top = 40.dp), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
             Text("Pick your favorites", fontSize = 28.sp, fontWeight = FontWeight.Light)
-            Text("Up to $MAX_FAVORITES apps you open most.", fontSize = 15.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            Text("Up to $MAX_FAVORITES apps you open most. We ticked a few to start.", fontSize = 15.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
         Mo(MoPose.WAVE, 64.dp)
     }
-    Box(Modifier.weight(1f).fillMaxWidth().padding(top = 28.dp)) {
+    SearchBox(query, { query = it }, Modifier.padding(top = 20.dp))
+    Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
         LazyColumn(Modifier.fillMaxSize()) {
-            items(sorted, key = { "${it.packageName}/${it.activityName}/${it.userSerial}" }) { app ->
+            if (shown.isEmpty() && query.isNotBlank()) {
+                item { Text("No apps match “$query”", fontSize = 15.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp)) }
+            }
+            items(shown, key = { "${it.packageName}/${it.activityName}/${it.userSerial}" }) { app ->
                 val checked = app.key in picked
                 val enabled = checked || picked.size < MAX_FAVORITES
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 52.dp)
-                        .clickable(enabled = enabled, role = Role.Checkbox) {
+                        .toggleable(checked, enabled = enabled, role = Role.Checkbox) {
                             if (checked) picked.remove(app.key) else picked.add(app.key)
                         },
                     verticalAlignment = Alignment.CenterVertically,
@@ -159,6 +200,29 @@ private fun ColumnScope.PickFavorites(apps: List<AppEntry>, picked: MutableList<
             color = c.onSurfaceVariant,
         )
         PrimaryButton("Next", onNext)
+    }
+}
+
+@Composable
+private fun SearchBox(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(c.surfaceContainer).padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(Icons.Search, 18.dp, c.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (query.isEmpty()) Text("Search apps", fontSize = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics { })
+            BasicTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                textStyle = LocalTextStyle.current.merge(TextStyle(fontSize = 16.sp, color = c.onBackground)),
+                cursorBrush = SolidColor(c.onBackground),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search apps" },
+            )
+        }
     }
 }
 
