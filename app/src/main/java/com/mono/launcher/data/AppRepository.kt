@@ -9,6 +9,7 @@ import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserHandle
@@ -97,7 +98,7 @@ class AppRepository @Inject constructor(
             runCatching {
                 val existing = dao.getAll().associateBy { it.key }
                 val merged = installed.map { fresh ->
-                    existing[fresh.key]?.copy(label = fresh.label, isWorkProfile = fresh.isWorkProfile) ?: fresh
+                    existing[fresh.key]?.copy(label = fresh.label, isWorkProfile = fresh.isWorkProfile, isClone = fresh.isClone) ?: fresh
                 }
                 dao.upsertAll(merged)
                 val installedKeys = installed.mapTo(HashSet()) { it.key }
@@ -114,6 +115,7 @@ class AppRepository @Inject constructor(
         val me = Process.myUserHandle()
         return userManager.userProfiles.flatMap { user ->
             val serial = serialOf(user)
+            val clone = user != me && isCloneProfile(user)
             runCatching { launcherApps.getActivityList(null, user) }.getOrDefault(emptyList())
                 .filter { it.componentName.packageName != context.packageName || user != me }
                 .map { info ->
@@ -122,10 +124,25 @@ class AppRepository @Inject constructor(
                         activityName = info.componentName.className,
                         userSerial = serial,
                         label = info.label?.toString()?.trim().orEmpty().ifEmpty { info.componentName.packageName },
-                        isWorkProfile = user != me,
+                        isWorkProfile = user != me && !clone,
+                        isClone = clone,
                     )
                 }
         }
+    }
+
+    /**
+     * Android 15+ reports the profile type. Before that there is no public way to ask, so fall
+     * back to the fixed user ids phone makers give their dual-app profile.
+     */
+    private fun isCloneProfile(user: UserHandle): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            when (runCatching { launcherApps.getLauncherUserInfo(user)?.userType }.getOrNull()) {
+                UserManager.USER_TYPE_PROFILE_CLONE -> return true
+                UserManager.USER_TYPE_PROFILE_MANAGED -> return false
+            }
+        }
+        return user.hashCode() in CLONE_USER_IDS // UserHandle.hashCode() is the user id
     }
 
     fun serialOf(user: UserHandle): Long = userManager.getSerialNumberForUser(user)
@@ -160,7 +177,7 @@ class AppRepository @Inject constructor(
     fun uninstall(app: AppEntry) {
         val intent = Intent(Intent.ACTION_DELETE, Uri.fromParts("package", app.packageName, null))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (app.isWorkProfile) {
+        if (app.profileTag != null) {
             userOf(app.userSerial)?.let { intent.putExtra(Intent.EXTRA_USER, it) }
         }
         try {
@@ -244,5 +261,8 @@ class AppRepository @Inject constructor(
 
     private companion object {
         const val TAG = "Mono/Apps"
+
+        /** Samsung Dual Messenger; Xiaomi, OnePlus, Oppo and others. */
+        val CLONE_USER_IDS = setOf(95, 999)
     }
 }

@@ -28,7 +28,7 @@ object SuggestedFavorites {
             { category(Intent.CATEGORY_APP_EMAIL) },
         )
         // With no default set, Android answers with its chooser, which matches no installed app here.
-        val personal = apps.filterNot { it.isWorkProfile }.groupBy { it.packageName }
+        val personal = apps.filter { it.profileTag == null }.groupBy { it.packageName }
         return packages
             .mapNotNull { it() }
             .distinct()

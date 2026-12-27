@@ -64,7 +64,7 @@ import com.mono.launcher.ui.common.Icons
 import com.mono.launcher.ui.common.LineIcon
 import com.mono.launcher.ui.common.Mo
 import com.mono.launcher.ui.common.MoPose
-import com.mono.launcher.ui.common.WorkTag
+import com.mono.launcher.ui.common.ProfileTag
 import com.mono.launcher.ui.common.rowGestures
 
 /**
@@ -124,7 +124,7 @@ fun SearchOverlay(
                     fontScale = fontScale,
                     best = i == 0 && query.isNotBlank(),
                     leading = { AppIcon(app, iconStyle, 28.dp) },
-                    work = app.isWorkProfile,
+                    tag = app.profileTag,
                     modifier = Modifier.rowGestures(app, onTap = { onLaunch(app) }, onLongPress = { onLongPress(app) }),
                 )
             }
@@ -217,7 +217,7 @@ private fun ResultRow(
     modifier: Modifier = Modifier,
     best: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
-    work: Boolean = false,
+    tag: String? = null,
 ) {
     val c = MaterialTheme.colorScheme
     Row(
@@ -239,11 +239,11 @@ private fun ResultRow(
             color = c.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = !work && best),
+            modifier = Modifier.weight(1f, fill = tag == null && best),
         )
-        if (work) {
+        if (tag != null) {
             Spacer(Modifier.width(16.dp))
-            WorkTag()
+            ProfileTag(tag)
             if (best) Spacer(Modifier.weight(1f))
         }
         if (best) {

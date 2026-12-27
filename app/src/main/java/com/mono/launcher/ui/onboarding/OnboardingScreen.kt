@@ -174,7 +174,7 @@ private fun ColumnScope.PickFavorites(apps: List<AppEntry>, picked: MutableList<
                     RoundCheck(checked, enabled)
                     Spacer(Modifier.width(16.dp))
                     Text(
-                        app.displayLabel + if (app.isWorkProfile) " (work)" else "",
+                        app.displayLabel + (app.profileTag?.let { " ($it)" } ?: ""),
                         fontSize = 17.sp,
                         color = c.onBackground.copy(alpha = if (enabled) 1f else 0.4f),
                     )

@@ -727,7 +727,7 @@ private fun AppListRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (app.isWorkProfile) WorkBadge()
+        app.profileTag?.let { ProfileBadge(it) }
     }
 }
 

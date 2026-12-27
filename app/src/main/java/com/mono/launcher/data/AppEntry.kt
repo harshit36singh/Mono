@@ -1,5 +1,6 @@
 package com.mono.launcher.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 
@@ -24,8 +25,12 @@ data class AppEntry(
     val launchCount: Int = 0,
     val lastLaunched: Long = 0L,
     val isWorkProfile: Boolean = false,
+    /** Second copy of an app from the phone's "dual apps" / "clone" feature. */
+    @ColumnInfo(defaultValue = "0") val isClone: Boolean = false,
 ) {
     val displayLabel: String get() = customLabel?.takeIf { it.isNotBlank() } ?: label
+    /** Short label telling copies of the same app apart; null for ordinary apps. */
+    val profileTag: String? get() = if (isWorkProfile) "work" else if (isClone) "clone" else null
     val key: AppKey get() = AppKey(packageName, activityName, userSerial)
 }
 

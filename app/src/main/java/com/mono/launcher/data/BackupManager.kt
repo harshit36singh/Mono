@@ -53,6 +53,7 @@ class BackupManager @Inject constructor(
                                 .put("package", a.packageName)
                                 .put("activity", a.activityName)
                                 .put("work", a.isWorkProfile)
+                                .put("clone", a.isClone)
                                 .put("customLabel", a.customLabel ?: JSONObject.NULL)
                                 .put("hidden", a.isHidden)
                                 .put("favoriteOrder", a.favoriteOrder ?: JSONObject.NULL))
@@ -121,7 +122,12 @@ class BackupManager @Inject constructor(
                 val match = installed.firstOrNull {
                     it.packageName == o.getString("package") &&
                         it.activityName == o.getString("activity") &&
-                        it.isWorkProfile == o.optBoolean("work")
+                        if (o.has("clone")) {
+                            it.isWorkProfile == o.optBoolean("work") && it.isClone == o.optBoolean("clone")
+                        } else {
+                            // Older backups marked clones as work apps.
+                            (it.isWorkProfile || it.isClone) == o.optBoolean("work")
+                        }
                 } ?: continue
                 val order = if (o.isNull("favoriteOrder")) null else o.getInt("favoriteOrder")
                 updated += match.copy(

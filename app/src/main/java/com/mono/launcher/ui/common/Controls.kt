@@ -168,13 +168,13 @@ fun Tile(
 
 /** Outlined "work" tag. */
 @Composable
-fun WorkTag(modifier: Modifier = Modifier) {
+fun ProfileTag(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     ) {
-        Text("work", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -317,7 +317,7 @@ fun SettingsScreen(
                     SettingGroup {
                         ExpandableRow("Hidden apps", hidden.size, "No hidden apps. Long-press any app and choose Hide.") {
                             hidden.forEach { app ->
-                                SubRow(app.displayLabel + if (app.isWorkProfile) " (work)" else "", "Unhide") { actions.unhide(app) }
+                                SubRow(app.displayLabel + (app.profileTag?.let { " ($it)" } ?: ""), "Unhide") { actions.unhide(app) }
                             }
                         }
                         ExpandableRow("Muted notifications", settings.mutedPackages.size, "No muted apps. Long-press an app to mute it on Home.") {

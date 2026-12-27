@@ -54,7 +54,7 @@ import com.mono.launcher.ui.common.AppIcon
 import com.mono.launcher.ui.common.Icons
 import com.mono.launcher.ui.common.LineIcon
 import com.mono.launcher.ui.common.LineIconSpec
-import com.mono.launcher.ui.common.WorkTag
+import com.mono.launcher.ui.common.ProfileTag
 import com.mono.launcher.ui.theme.Mono
 
 class AppSheetActions(
@@ -101,7 +101,7 @@ fun AppActionsSheet(
                 AppIcon(app, if (iconStyle == IconStyle.NONE) IconStyle.MINIMAL else iconStyle, 32.dp)
                 Spacer(Modifier.width(16.dp))
                 Text(app.displayLabel, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (app.isWorkProfile) WorkTag()
+                app.profileTag?.let { ProfileTag(it) }
             }
 
             if (shortcuts.isNotEmpty()) {

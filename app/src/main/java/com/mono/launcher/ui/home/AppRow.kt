@@ -36,7 +36,7 @@ import com.mono.launcher.data.IconStyle
 import com.mono.launcher.notifications.NotificationState
 import com.mono.launcher.ui.common.AppIcon
 import com.mono.launcher.ui.common.CountBadge
-import com.mono.launcher.ui.common.WorkTag
+import com.mono.launcher.ui.common.ProfileTag
 import kotlinx.coroutines.launch
 
 /**
@@ -57,7 +57,7 @@ fun AppRow(
     val colors = MaterialTheme.colorScheme
     val description = buildString {
         append(app.displayLabel)
-        if (app.isWorkProfile) append(", work app")
+        app.profileTag?.let { append(", $it app") }
         notification?.let {
             append(". ")
             append(if (it.count > 1) "${it.count} new notifications" else "New notification")
@@ -91,7 +91,7 @@ fun AppRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (app.isWorkProfile) WorkBadge()
+            app.profileTag?.let { ProfileBadge(it) }
             if (notification != null) {
                 Spacer(Modifier.width(10.dp))
                 CountBadge(notification.count)
@@ -150,9 +150,9 @@ private fun NotificationLine(
     )
 }
 
-/** Outlined "work" tag with leading space, as used after app names. */
+/** Outlined "work" or "clone" tag with leading space, as used after app names. */
 @Composable
-fun WorkBadge() {
+fun ProfileBadge(tag: String) {
     Spacer(Modifier.width(10.dp))
-    WorkTag()
+    ProfileTag(tag)
 }
