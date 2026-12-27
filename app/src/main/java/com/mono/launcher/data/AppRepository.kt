@@ -32,6 +32,18 @@ import javax.inject.Singleton
 const val MAX_FAVORITES = 8
 
 /**
+ * Applies a new order for the favorites on screen without disturbing the others: ones hidden
+ * by focus keep their slots, and the visible ones fill the remaining slots in [visible]'s order.
+ */
+fun mergeFavoriteOrder(all: List<AppKey>, visible: List<AppKey>): List<AppKey> {
+    val known = all.toSet()
+    val moved = visible.filter { it in known }
+    val movedSet = moved.toSet()
+    val next = moved.iterator()
+    return all.map { if (it in movedSet) next.next() else it }
+}
+
+/**
  * Source of truth for installed apps.
  *
  * Pipeline: LauncherApps (+ callback) -> diff against Room -> upsert -> Flow<List<AppEntry>>.
@@ -209,7 +221,10 @@ class AppRepository @Inject constructor(
         dao.reorderFavorites(dao.favorites().map { it.key })
     }
 
-    suspend fun reorderFavorites(ordered: List<AppKey>) = safe { dao.reorderFavorites(ordered) }
+    /** [ordered] may leave out favorites that aren't on screen right now (hidden by focus). */
+    suspend fun reorderFavorites(ordered: List<AppKey>) = safe {
+        dao.reorderFavorites(mergeFavoriteOrder(dao.favorites().map { it.key }, ordered))
+    }
 
     suspend fun setFavorites(ordered: List<AppKey>) = safe {
         dao.favorites().filter { it.key !in ordered }

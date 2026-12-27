@@ -227,7 +227,7 @@ private fun MonoRoot(vm: HomeViewModel, widgets: WidgetFlow) {
             val app = (state.apps.visible + state.apps.hidden).firstOrNull { it.key == o.app.key } ?: o.app
             AppActionsSheet(
                 app = app,
-                favoritesCount = state.apps.favorites.size,
+                favoritesCount = state.apps.all.count { it.isFavorite },
                 muted = app.packageName in state.settings.mutedPackages,
                 distracting = app.packageName in state.settings.distractingApps,
                 focusHidden = app.packageName in state.settings.focusApps,
