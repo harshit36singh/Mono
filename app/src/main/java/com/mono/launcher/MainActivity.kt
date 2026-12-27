@@ -32,6 +32,7 @@ import com.mono.launcher.ui.Overlay
 import com.mono.launcher.ui.common.LocalIconCache
 import com.mono.launcher.ui.home.HomeActions
 import com.mono.launcher.ui.home.HomeScreen
+import com.mono.launcher.ui.focus.FocusSetupScreen
 import com.mono.launcher.ui.focus.NudgeScreen
 import com.mono.launcher.ui.onboarding.OnboardingScreen
 import com.mono.launcher.ui.panel.MonoPanel
@@ -203,6 +204,18 @@ private fun MonoRoot(vm: HomeViewModel, widgets: WidgetFlow) {
                 onEndFocus = vm::endFocus,
                 onOpenSettings = { vm.show(Overlay.Settings) },
                 onClose = vm::closeOverlay,
+            )
+        }
+
+        val setup = overlay as? Overlay.FocusSetup
+        AnimatedVisibility(visible = setup != null, enter = fadeIn(tween(180)), exit = fadeOut(tween(140))) {
+            val minutes = remember { setup?.minutes ?: 60 }
+            FocusSetupScreen(
+                allApps = state.apps.all,
+                selected = state.settings.focusApps,
+                onToggle = vm::toggleFocusApp,
+                onStart = { vm.startFocus(minutes) },
+                onCancel = vm::closeOverlay,
             )
         }
 

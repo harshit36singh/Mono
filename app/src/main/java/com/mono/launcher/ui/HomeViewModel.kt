@@ -74,6 +74,8 @@ sealed interface Overlay {
     data class Rename(val app: AppEntry) : Overlay
     /** Short pause before opening an app marked as distracting. */
     data class Nudge(val app: AppEntry, val open: () -> Unit) : Overlay
+    /** Choosing what focus hides, before starting it for the first time. */
+    data class FocusSetup(val minutes: Int) : Overlay
     /** Mono's swipe-down panel. */
     data object Panel : Overlay
 }
@@ -247,7 +249,15 @@ class HomeViewModel @Inject constructor(
 
     fun setWidget(id: Int) = updateSettings { it.copy(widgetId = id) }
 
-    fun startFocus(minutes: Int) = updateSettings { it.copy(focusUntil = System.currentTimeMillis() + minutes * 60_000L) }
+    /** Starts focus, or asks which apps to hide first if none are chosen yet. */
+    fun startFocus(minutes: Int) {
+        if (state.value.settings.focusApps.isEmpty()) {
+            _overlay.value = Overlay.FocusSetup(minutes)
+            return
+        }
+        if (_overlay.value is Overlay.FocusSetup) _overlay.value = Overlay.None
+        updateSettings { it.copy(focusUntil = System.currentTimeMillis() + minutes * 60_000L) }
+    }
 
     /** Ends focus now; a running schedule resumes with its next window. */
     fun endFocus() = updateSettings { Focus.end(it) }

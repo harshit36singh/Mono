@@ -3,7 +3,6 @@ package com.mono.launcher.ui.onboarding
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,6 +59,7 @@ import com.mono.launcher.ui.common.LineIcon
 import com.mono.launcher.ui.common.Mo
 import com.mono.launcher.ui.common.MoPose
 import com.mono.launcher.ui.common.PrimaryButton
+import com.mono.launcher.ui.common.RoundCheck
 import com.mono.launcher.ui.common.TextAction
 import com.mono.launcher.ui.theme.Mono
 
@@ -159,22 +159,6 @@ private fun ColumnScope.PickFavorites(apps: List<AppEntry>, picked: MutableList<
             color = c.onSurfaceVariant,
         )
         PrimaryButton("Next", onNext)
-    }
-}
-
-@Composable
-private fun RoundCheck(checked: Boolean, enabled: Boolean) {
-    val c = MaterialTheme.colorScheme
-    val outline = if (enabled) c.outline else c.outline.copy(alpha = 0.4f)
-    Box(
-        Modifier
-            .size(22.dp)
-            .clip(CircleShape)
-            .background(if (checked) Mono.palette.accent else c.background.copy(alpha = 0f))
-            .then(if (checked) Modifier else Modifier.border(1.5.dp, outline, CircleShape)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (checked) LineIcon(Icons.Check, 12.dp, Mono.palette.onAccent, strokeWidth = 3.5f)
     }
 }
 

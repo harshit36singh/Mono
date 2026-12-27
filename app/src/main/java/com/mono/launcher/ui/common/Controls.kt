@@ -194,3 +194,20 @@ fun CountBadge(count: Int, modifier: Modifier = Modifier) {
 /** Row spacing helper used by lists in sheets and settings. */
 @Composable
 fun RowScope.Gap(dp: Int) = androidx.compose.foundation.layout.Spacer(Modifier.width(dp.dp))
+
+/** Round tick used in app pickers. The row around it carries the checkbox semantics. */
+@Composable
+fun RoundCheck(checked: Boolean, enabled: Boolean = true) {
+    val c = MaterialTheme.colorScheme
+    val outline = if (enabled) c.outline else c.outline.copy(alpha = 0.4f)
+    Box(
+        Modifier
+            .size(22.dp)
+            .clip(CircleShape)
+            .background(if (checked) Mono.palette.accent else c.background.copy(alpha = 0f))
+            .then(if (checked) Modifier else Modifier.border(1.5.dp, outline, CircleShape)),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) LineIcon(Icons.Check, 12.dp, Mono.palette.onAccent, strokeWidth = 3.5f)
+    }
+}

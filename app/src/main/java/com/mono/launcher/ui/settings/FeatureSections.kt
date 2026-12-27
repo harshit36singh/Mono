@@ -233,6 +233,14 @@ internal fun FocusSettings(settings: Settings, focus: FocusState, allApps: List<
                 }
             }
             SwitchRowPadded("Scheduled focus", schedule.enabled) { v -> actions.update { it.copy(focusSkipUntil = 0L, focusSchedule = it.focusSchedule.copy(enabled = v)) } }
+            if (schedule.enabled && settings.focusApps.isEmpty()) {
+                Text(
+                    "Choose at least one app below, or focus has nothing to hide.",
+                    fontSize = 13.sp,
+                    color = Mono.palette.accent,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
+                )
+            }
             if (schedule.enabled) {
                 ValueRow("Starts", label(schedule.start)) {
                     pickTime(schedule.start) { m -> actions.update { it.copy(focusSkipUntil = 0L, focusSchedule = it.focusSchedule.copy(start = m)) } }
