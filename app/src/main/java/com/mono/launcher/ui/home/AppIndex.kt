@@ -260,8 +260,11 @@ fun AppIndex(
         } else {
             overlayH * 0.78f - headerPx
         }
-        val itemPx = if (items.isEmpty()) px(MaxItemHeight) else (maxListH / items.size).coerceIn(px(MinItemHeight), px(MaxItemHeight))
-        val fit = minOf(items.size, floor(maxListH / itemPx).toInt().coerceAtLeast(1))
+        fun itemHeightFor(count: Int) =
+            if (count == 0) px(MaxItemHeight) else (maxListH / count).coerceIn(px(MinItemHeight), px(MaxItemHeight))
+        fun fitFor(count: Int) = minOf(count, floor(maxListH / itemHeightFor(count)).toInt().coerceAtLeast(1))
+        val itemPx = itemHeightFor(items.size)
+        val fit = fitFor(items.size)
         val panelH = headerPx + fit * itemPx
         val railW = px(RailWidth)
         val panelW: Float
@@ -270,7 +273,10 @@ fun AppIndex(
         if (style == RailStyle.WAVE) {
             panelW = px(WavePanelWidth).coerceAtMost(overlayW * 0.62f)
             panelLeft = if (onRight) px(PanelInset) else overlayW - px(PanelInset) - panelW
-            panelTop = (waveAnchor - panelH).coerceIn(0f, (overlayH - panelH).coerceAtLeast(0f))
+            // Every letter starts at the same height, so the heading stays put while the thumb slides
+            // through the alphabet. The tallest list decides where; shorter ones just end sooner.
+            val tallest = headerPx + groups.maxOf { fitFor(it.apps.size) * itemHeightFor(it.apps.size) }
+            panelTop = (waveAnchor - tallest).coerceIn(0f, (overlayH - tallest).coerceAtLeast(0f))
         } else {
             panelW = px(PopoutWidth).coerceAtMost(overlayW - railW - px(Gap) * 2)
             panelLeft = if (onRight) overlayW - railW - px(Gap) - panelW else railW + px(Gap)
@@ -362,7 +368,8 @@ fun AppIndex(
                 AnimatedContent(
                     targetState = shownIndex,
                     transitionSpec = {
-                        (fadeIn(tween(120)) + slideInVertically(tween(180)) { it / 16 }) togetherWith fadeOut(tween(70))
+                        // Fade only: a slide would move the heading by a different amount per letter.
+                        fadeIn(tween(120)) togetherWith fadeOut(tween(70))
                     },
                     label = "letter",
                 ) { idx ->
