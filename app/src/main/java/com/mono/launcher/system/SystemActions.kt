@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.AlarmClock
 import android.provider.CalendarContract
@@ -77,6 +78,21 @@ object SystemActions {
             start(context, Intent(Settings.ACTION_SETTINGS))
         }
     }
+
+    /** Only true for Play installs, where the store page is sure to exist. */
+    fun isFromPlay(context: Context): Boolean = runCatching {
+        val pm = context.packageManager
+        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            pm.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getInstallerPackageName(context.packageName)
+        }
+        installer == "com.android.vending"
+    }.getOrDefault(false)
+
+    fun openPlayPage(context: Context) =
+        start(context, Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
 
     fun start(context: Context, intent: Intent): Boolean = try {
         if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

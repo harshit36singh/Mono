@@ -132,6 +132,7 @@ fun SettingsScreen(
     val notifGranted = remember(tick) { MonoNotificationListener.isEnabled(context) }
     val a11yEnabled = remember(tick) { LockAccessibilityService.isEnabled(context) }
     var showA11yDisclosure by remember { mutableStateOf(false) }
+    val fromPlay = remember { SystemActions.isFromPlay(context) }
     val isDefault = remember(tick) { SystemActions.isDefaultLauncher(context) }
 
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
@@ -327,6 +328,8 @@ fun SettingsScreen(
                         }
                         ValueRow("Export settings") { exporter.launch("mono-backup-${LocalDate.now()}.json") }
                         ValueRow("Import settings") { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }
+                        ValueRow("Send feedback", "GitHub") { runCatching { uriHandler.openUri(FEEDBACK_URL) } }
+                        if (fromPlay) ValueRow("Rate Mono") { SystemActions.openPlayPage(context) }
                         ValueRow("Privacy policy") { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } }
                     }
                 }
@@ -382,6 +385,7 @@ private fun AccessibilityDisclosure(onAgree: () -> Unit, onDecline: () -> Unit) 
     )
 }
 
+private const val FEEDBACK_URL = "https://github.com/harshit36singh/mono-privacy/issues"
 private const val PRIVACY_POLICY_URL = "https://github.com/harshit36singh/mono-privacy/blob/main/PRIVACY.md"
 
 @Composable
