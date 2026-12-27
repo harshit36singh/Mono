@@ -70,9 +70,12 @@ In all three styles:
 
 - **Focus mode:** choose apps to hide, then start focus for 30 minutes, 1 hour or 2 hours, or set a schedule (start and end times, any days, including overnight).
   - While focus is on, those apps and their notifications disappear from Home, the A–Z rail and search.
+  - The first time you start focus, Mono asks which apps to hide.
+  - End focus early from the panel or Settings; a schedule carries on with its next window.
   - A quiet "Focus · until 6:00 PM" line shows under the clock.
 - **Pause before opening:** mark apps as distracting (long-press, then "Pause before opening").
   - Opening one shows a short breathing pause with Mo and a countdown ring (3, 5 or 10 seconds) before "Open anyway" unlocks.
+  - It also applies when you open the app from a notification or an app shortcut.
   - "Not now" takes you back to Home.
 
 ### Mono panel (swipe down)
@@ -99,10 +102,13 @@ In all three styles:
 | Long-press empty space | Mono settings |
 
 ### Setup and data
-- **Onboarding** in three steps: pick favorites, allow notification access (optional), set Mono as your Home app.
+- **Onboarding** in three steps: pick favorites (everyday apps are suggested, and you can search), allow notification access (optional), set Mono as your Home app.
 - **Hidden apps:** hide an app from the rail and search; unhide it in Settings.
 - **Backup and restore:** export favorites, renames, hidden apps and settings (including focus and pause settings) to a JSON file, and import them again.
 - **Work profile:** work apps carry a "work" tag and get their own section on the rail.
+- **Cloned apps** (dual apps) sit with your other apps and carry a "clone" tag. Each copy shows its own notifications.
+- **Accessibility:** TalkBack and Switch Access can open apps, reach app actions and move favorites up or down.
+- **Send feedback** from the bottom of Settings.
 
 ---
 
