@@ -53,6 +53,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val focusEnd = intPreferencesKey("focus_end")
         val focusDays = stringSetPreferencesKey("focus_days")
         val focusUntil = longPreferencesKey("focus_until")
+        val focusSkipUntil = longPreferencesKey("focus_skip_until")
         val distracting = stringSetPreferencesKey("distracting_apps")
         val nudgeSeconds = intPreferencesKey("nudge_seconds")
     }
@@ -97,6 +98,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 days = this[K.focusDays]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: d.focusSchedule.days,
             ),
             focusUntil = this[K.focusUntil] ?: d.focusUntil,
+            focusSkipUntil = this[K.focusSkipUntil] ?: d.focusSkipUntil,
             distractingApps = this[K.distracting] ?: d.distractingApps,
             nudgeSeconds = this[K.nudgeSeconds] ?: d.nudgeSeconds,
         )
@@ -128,6 +130,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         this[K.focusEnd] = s.focusSchedule.end
         this[K.focusDays] = s.focusSchedule.days.map { it.toString() }.toSet()
         this[K.focusUntil] = s.focusUntil
+        this[K.focusSkipUntil] = s.focusSkipUntil
         this[K.distracting] = s.distractingApps
         this[K.nudgeSeconds] = s.nudgeSeconds
     }

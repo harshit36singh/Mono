@@ -242,8 +242,8 @@ class HomeViewModel @Inject constructor(
 
     fun startFocus(minutes: Int) = updateSettings { it.copy(focusUntil = System.currentTimeMillis() + minutes * 60_000L) }
 
-    /** Ends manual focus now. A running schedule can only be paused by switching it off. */
-    fun endFocus() = updateSettings { it.copy(focusUntil = 0L) }
+    /** Ends focus now; a running schedule resumes with its next window. */
+    fun endFocus() = updateSettings { Focus.end(it) }
 
     fun rename(app: AppEntry, label: String?) = viewModelScope.launch {
         repo.rename(app, label)

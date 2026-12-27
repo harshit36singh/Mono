@@ -46,6 +46,31 @@ class FocusTest {
         assertTrue(st.manual)
     }
 
+    @Test fun endingAScheduleSkipsOnlyThisWindow() {
+        val s = Focus.end(settings(9 * 60, 17 * 60), at(1, 10))
+        assertFalse(Focus.state(s, at(1, 10)).active)
+        assertFalse(Focus.state(s, at(1, 16, 59)).active)
+        assertTrue(Focus.state(s, at(2, 9)).active) // Tuesday starts as usual
+    }
+
+    @Test fun endingAnOvernightWindowCoversTheMorning() {
+        val s = Focus.end(settings(22 * 60, 7 * 60), at(1, 23))
+        assertFalse(Focus.state(s, at(2, 6)).active)
+        assertTrue(Focus.state(s, at(2, 22)).active)
+    }
+
+    @Test fun endingManualFocusAlsoEndsTheScheduleUnderIt() {
+        val now = at(1, 10)
+        val manual = settings(9 * 60, 17 * 60).copy(focusUntil = now.plusHours(1).toInstant().toEpochMilli())
+        assertFalse(Focus.state(Focus.end(manual, now), now).active)
+    }
+
+    @Test fun manualFocusStillWorksAfterEndingASchedule() {
+        val now = at(1, 10)
+        val s = Focus.end(settings(9 * 60, 17 * 60), now).copy(focusUntil = now.plusMinutes(30).toInstant().toEpochMilli())
+        assertTrue(Focus.state(s, now).active)
+    }
+
     @Test fun disabledScheduleIsOff() {
         val s = Settings(focusSchedule = FocusSchedule(enabled = false))
         assertFalse(Focus.state(s, at(1, 10)).active)

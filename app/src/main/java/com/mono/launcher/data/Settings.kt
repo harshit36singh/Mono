@@ -60,6 +60,8 @@ data class Settings(
     val focusSchedule: FocusSchedule = FocusSchedule(),
     /** Manual "focus now" end time (epoch ms); 0 = off. */
     val focusUntil: Long = 0L,
+    /** Scheduled focus stays off until this time (epoch ms), after ending a window early; 0 = not skipped. */
+    val focusSkipUntil: Long = 0L,
     /** Packages that get a short pause before opening. */
     val distractingApps: Set<String> = emptySet(),
     val nudgeSeconds: Int = 5,

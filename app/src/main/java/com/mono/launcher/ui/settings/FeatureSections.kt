@@ -208,7 +208,7 @@ internal fun FocusSettings(settings: Settings, focus: FocusState, allApps: List<
                         fontSize = 16.sp,
                         modifier = Modifier.weight(1f),
                     )
-                    if (focus.manual) {
+                    if (focus.active) {
                         Text("End", fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = actions.endFocus).padding(8.dp))
                     }
                 }
@@ -232,13 +232,13 @@ internal fun FocusSettings(settings: Settings, focus: FocusState, allApps: List<
                     }
                 }
             }
-            SwitchRowPadded("Scheduled focus", schedule.enabled) { v -> actions.update { it.copy(focusSchedule = it.focusSchedule.copy(enabled = v)) } }
+            SwitchRowPadded("Scheduled focus", schedule.enabled) { v -> actions.update { it.copy(focusSkipUntil = 0L, focusSchedule = it.focusSchedule.copy(enabled = v)) } }
             if (schedule.enabled) {
                 ValueRow("Starts", label(schedule.start)) {
-                    pickTime(schedule.start) { m -> actions.update { it.copy(focusSchedule = it.focusSchedule.copy(start = m)) } }
+                    pickTime(schedule.start) { m -> actions.update { it.copy(focusSkipUntil = 0L, focusSchedule = it.focusSchedule.copy(start = m)) } }
                 }
                 ValueRow("Ends", label(schedule.end) + if (schedule.end <= schedule.start) " (next day)" else "") {
-                    pickTime(schedule.end) { m -> actions.update { it.copy(focusSchedule = it.focusSchedule.copy(end = m)) } }
+                    pickTime(schedule.end) { m -> actions.update { it.copy(focusSkipUntil = 0L, focusSchedule = it.focusSchedule.copy(end = m)) } }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     dayLetters.forEach { (d, l) ->
@@ -251,7 +251,7 @@ internal fun FocusSettings(settings: Settings, focus: FocusState, allApps: List<
                                 .clickable(role = Role.Checkbox) {
                                     actions.update { s ->
                                         val days = s.focusSchedule.days
-                                        s.copy(focusSchedule = s.focusSchedule.copy(days = if (d in days) days - d else days + d))
+                                        s.copy(focusSkipUntil = 0L, focusSchedule = s.focusSchedule.copy(days = if (d in days) days - d else days + d))
                                     }
                                 }
                                 .semantics {

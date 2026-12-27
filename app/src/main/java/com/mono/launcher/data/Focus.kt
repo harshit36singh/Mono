@@ -18,7 +18,20 @@ object Focus {
             val until = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(settings.focusUntil), now.zone)
             return FocusState(true, until, manual = true)
         }
-        val s = settings.focusSchedule
+        if (settings.focusSkipUntil > nowMs) return FocusState(false)
+        return scheduled(settings.focusSchedule, now)
+    }
+
+    /**
+     * Ends whatever focus is on. A running schedule is skipped only until its current window
+     * would have finished, so the next one still starts on time.
+     */
+    fun end(settings: Settings, now: ZonedDateTime = ZonedDateTime.now()): Settings {
+        val windowEnd = scheduled(settings.focusSchedule, now).until?.atZone(now.zone)?.toInstant()?.toEpochMilli()
+        return settings.copy(focusUntil = 0L, focusSkipUntil = windowEnd ?: settings.focusSkipUntil)
+    }
+
+    private fun scheduled(s: FocusSchedule, now: ZonedDateTime): FocusState {
         if (!s.enabled || s.days.isEmpty() || s.start == s.end) return FocusState(false)
 
         val minute = now.hour * 60 + now.minute
