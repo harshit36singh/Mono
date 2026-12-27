@@ -90,6 +90,7 @@ import com.mono.launcher.ui.common.Segmented
 import com.mono.launcher.ui.common.SettingGroup
 import com.mono.launcher.ui.common.Tile
 import com.mono.launcher.ui.theme.Mono
+import com.mono.launcher.ui.theme.screen
 import com.mono.launcher.wallpaper.Wallpaper
 import com.mono.launcher.wallpaper.WallpaperTarget
 import java.time.LocalDate
@@ -162,7 +163,7 @@ fun SettingsScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.background)
+            .screen()
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         Row(
@@ -221,11 +222,16 @@ fun SettingsScreen(
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                             Labeled("Style") {
                                 Segmented(
-                                    listOf(ColorMode.MONO, ColorMode.COLOUR),
+                                    ColorMode.entries,
                                     settings.colorMode,
-                                    { if (it == ColorMode.MONO) "Mono" else "Colour" },
+                                    { when (it) { ColorMode.MONO -> "Mono"; ColorMode.COLOUR -> "Colour"; ColorMode.GLASS -> "Glass" } },
                                     { v -> actions.update { it.copy(colorMode = v) } },
                                 )
+                            }
+                            if (settings.colorMode == ColorMode.GLASS) {
+                                Labeled("Glass") {
+                                    GlassSlider(settings.glassStrength) { v -> actions.update { it.copy(glassStrength = v) } }
+                                }
                             }
                             Labeled("Font") { FontPicker(settings.fontId) { id -> actions.update { it.copy(fontId = id) } } }
                             Labeled("Alphabet behaviour") {
@@ -485,6 +491,24 @@ internal fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> U
     ) {
         Text(title, fontSize = 16.sp, modifier = Modifier.weight(1f))
         MonoSwitch(checked)
+    }
+}
+
+/** Clear ↔ frosted. Saves when the thumb is released, so dragging doesn't write on every frame. */
+@Composable
+private fun GlassSlider(value: Float, onChange: (Float) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    var v by remember(value) { mutableStateOf(value) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Clear", fontSize = 13.sp, color = c.onSurfaceVariant)
+        Slider(
+            value = v,
+            onValueChange = { v = it },
+            onValueChangeFinished = { onChange(v) },
+            colors = SliderDefaults.colors(thumbColor = Mono.palette.accent, activeTrackColor = Mono.palette.accent, inactiveTrackColor = Mono.palette.track),
+            modifier = Modifier.weight(1f).padding(horizontal = 14.dp).semantics { contentDescription = "Glass strength" },
+        )
+        Text("Frosted", fontSize = 13.sp, color = c.onSurfaceVariant)
     }
 }
 

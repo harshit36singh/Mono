@@ -42,6 +42,7 @@ import com.mono.launcher.ui.common.MoPose
 import com.mono.launcher.ui.common.PrimaryButton
 import com.mono.launcher.ui.common.TextAction
 import com.mono.launcher.ui.theme.Mono
+import com.mono.launcher.ui.theme.screen
 import kotlin.math.ceil
 
 /**
@@ -64,7 +65,7 @@ fun NudgeScreen(app: AppEntry, seconds: Int, onOpen: () -> Unit, onCancel: () ->
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.background)
+            .screen()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 28.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

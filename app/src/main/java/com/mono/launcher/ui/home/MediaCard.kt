@@ -1,6 +1,7 @@
 package com.mono.launcher.ui.home
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mono.launcher.media.MediaState
+import com.mono.launcher.ui.theme.panel
 
 /** Now-playing card driven by the active MediaSession. */
 @Composable
@@ -36,11 +37,7 @@ fun MediaCard(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
-    ) {
+    Box(modifier.fillMaxWidth().panel(RoundedCornerShape(16.dp), MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))) {
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             val art = remember(media.art) { media.art?.asImageBitmap() }
             if (art != null) {

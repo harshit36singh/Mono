@@ -35,6 +35,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val fontScale = floatPreferencesKey("font_scale")
         val theme = stringPreferencesKey("theme")
         val colorMode = stringPreferencesKey("color_mode")
+        val glassStrength = floatPreferencesKey("glass_strength")
         val font = stringPreferencesKey("font")
         val swipeDown = stringPreferencesKey("gesture_swipe_down")
         val doubleTap = stringPreferencesKey("gesture_double_tap")
@@ -78,6 +79,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
             fontScale = this[K.fontScale] ?: d.fontScale,
             theme = enumOr(this[K.theme], d.theme),
             colorMode = enumOr(this[K.colorMode], d.colorMode),
+            glassStrength = this[K.glassStrength] ?: d.glassStrength,
             fontId = this[K.font] ?: d.fontId,
             swipeDown = enumOr(this[K.swipeDown], d.swipeDown),
             doubleTap = enumOr(this[K.doubleTap], d.doubleTap),
@@ -112,6 +114,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         this[K.fontScale] = s.fontScale
         this[K.theme] = s.theme.name
         this[K.colorMode] = s.colorMode.name
+        this[K.glassStrength] = s.glassStrength
         this[K.font] = s.fontId
         this[K.swipeDown] = s.swipeDown.name
         this[K.doubleTap] = s.doubleTap.name

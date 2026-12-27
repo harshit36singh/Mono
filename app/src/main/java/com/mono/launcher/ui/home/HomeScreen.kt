@@ -74,6 +74,9 @@ import com.mono.launcher.widget.WidgetSlot
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import com.mono.launcher.ui.theme.LocalIsDark
+import com.mono.launcher.ui.theme.Mono
+import com.mono.launcher.ui.theme.homeCard
+import com.mono.launcher.ui.theme.panel
 import kotlin.math.abs
 
 /** Callbacks Home needs from the view model / activity. */
@@ -119,6 +122,8 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions, resetTick: Int) {
     }
 
     val scrim = if (dark) Color.Black else Color.White
+    val glass = Mono.palette.glass
+    val edge = if (glass) 16.dp else 28.dp
     val railOnRight = settings.railSide == RailSide.RIGHT
 
     Box(
@@ -172,13 +177,14 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions, resetTick: Int) {
                 // List style covers the whole screen; Wave only replaces the favorites.
                 .graphicsLayer { alpha = if (settings.railStyle == RailStyle.LIST) homeAlpha else 1f }
                 .padding(
-                    start = if (railOnRight) 28.dp else 72.dp,
-                    end = if (railOnRight) 72.dp else 28.dp,
+                    // Glass cards add their own inner padding, so they start closer to the edge.
+                    start = if (railOnRight) edge else 72.dp,
+                    end = if (railOnRight) 72.dp else edge,
                     top = 40.dp,
                     bottom = 16.dp,
                 ),
         ) {
-            Column(Modifier.onGloballyPositioned { headerBottom = it.positionInRoot().y + it.size.height }) {
+            Column(Modifier.onGloballyPositioned { headerBottom = it.positionInRoot().y + it.size.height }.homeCard()) {
                 ClockHeader(settings.fontScale)
                 if (settings.infoWidget) {
                     InfoWidget(settings.calendarOnHome, settings.fontScale, Modifier.padding(top = 20.dp))
@@ -193,12 +199,12 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions, resetTick: Int) {
                     .graphicsLayer { alpha = if (settings.railStyle == RailStyle.WAVE) homeAlpha else 1f }
                     .onGloballyPositioned { favoritesBottom = it.positionInRoot().y + it.size.height },
             ) {
-                if (!settings.widgetBelow) WidgetSlot(settings.widgetId, Modifier.padding(bottom = 20.dp))
+                if (!settings.widgetBelow) WidgetSlot(settings.widgetId, Modifier.padding(bottom = if (glass) 12.dp else 20.dp).homeCard())
                 state.media?.let {
-                    MediaCard(it, actions.mediaPrevious, actions.mediaPlayPause, actions.mediaNext, Modifier.padding(bottom = 20.dp))
+                    MediaCard(it, actions.mediaPrevious, actions.mediaPlayPause, actions.mediaNext, Modifier.padding(bottom = if (glass) 12.dp else 20.dp))
                 }
-                Favorites(state, actions, launch)
-                if (settings.widgetBelow) WidgetSlot(settings.widgetId, Modifier.padding(top = 20.dp))
+                Box(Modifier.homeCard()) { Favorites(state, actions, launch) }
+                if (settings.widgetBelow) WidgetSlot(settings.widgetId, Modifier.padding(top = if (glass) 12.dp else 20.dp).homeCard())
             }
             Spacer(Modifier.height(SearchButtonSize + 12.dp))
         }
@@ -359,9 +365,10 @@ private fun SearchButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f),
+        color = Color.Transparent,
         modifier = modifier
             .size(SearchButtonSize)
+            .panel(CircleShape, MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f))
             .semantics { contentDescription = "Search apps" },
     ) {
         Canvas(Modifier.padding(16.dp)) {

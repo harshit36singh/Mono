@@ -16,8 +16,8 @@ enum class RailStyle {
 enum class IconStyle { NONE, MINIMAL, MONOCHROME, SYSTEM }
 enum class ThemeMode { SYSTEM, DARK, LIGHT, DYNAMIC }
 
-/** MONO = black & white with greyscale glyph icons; COLOUR = full-colour icons and an accent colour. */
-enum class ColorMode { MONO, COLOUR }
+/** MONO = black & white with greyscale glyph icons; COLOUR = full-colour icons and an accent colour; GLASS = translucent panels. */
+enum class ColorMode { MONO, COLOUR, GLASS }
 enum class GestureAction { NONE, MONO_PANEL, NOTIFICATION_SHADE, LOCK_SCREEN, SEARCH, OPEN_SETTINGS }
 
 /** Scheduled focus window. Minutes from midnight; [end] < [start] means it runs past midnight. */
@@ -37,6 +37,8 @@ data class Settings(
     val fontScale: Float = 1f,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val colorMode: ColorMode = ColorMode.MONO,
+    /** Tint of glass panels: 0 = clear, 1 = frosted. */
+    val glassStrength: Float = 0.5f,
     /** Id from FontChoices; "system" = the phone's own font. */
     val fontId: String = "system",
     val swipeDown: GestureAction = GestureAction.MONO_PANEL,

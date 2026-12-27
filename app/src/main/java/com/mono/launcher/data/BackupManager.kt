@@ -30,6 +30,7 @@ class BackupManager @Inject constructor(
                     .put("fontScale", s.fontScale.toDouble())
                     .put("theme", s.theme.name)
                     .put("colorMode", s.colorMode.name)
+                    .put("glassStrength", s.glassStrength.toDouble())
                     .put("font", s.fontId)
                     .put("swipeDown", s.swipeDown.name)
                     .put("doubleTap", s.doubleTap.name)
@@ -90,6 +91,7 @@ class BackupManager @Inject constructor(
                         fontScale = o.optDouble("fontScale", s.fontScale.toDouble()).toFloat().coerceIn(0.8f, 1.4f),
                         theme = enumOr(o.optString("theme"), s.theme),
                         colorMode = enumOr(o.optString("colorMode"), s.colorMode),
+                        glassStrength = o.optDouble("glassStrength", s.glassStrength.toDouble()).toFloat().coerceIn(0f, 1f),
                         fontId = o.optString("font", s.fontId),
                         swipeDown = enumOr(o.optString("swipeDown"), s.swipeDown),
                         doubleTap = enumOr(o.optString("doubleTap"), s.doubleTap),

@@ -1,6 +1,8 @@
 package com.mono.launcher.ui.search
 
 import com.mono.launcher.ui.theme.Mono
+import com.mono.launcher.ui.theme.panel
+import com.mono.launcher.ui.theme.screen
 import android.app.SearchManager
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -98,7 +100,7 @@ fun SearchOverlay(
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.background)
+            .screen()
             .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.ime))
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
@@ -173,8 +175,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit, onGo: () -> Un
         Modifier
             .fillMaxWidth()
             .height(56.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(c.surfaceContainer)
+            .panel(RoundedCornerShape(28.dp), c.surfaceContainer)
             .padding(start = 20.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -60,6 +60,9 @@ data class MonoPalette(
     val onAccent: Color,
     /** True in Colour mode: icons render in full colour. */
     val colorful: Boolean,
+    /** True in Glass mode: panels are translucent. */
+    val glass: Boolean = false,
+    val glassStrength: Float = 0.5f,
 )
 
 private val DarkPalette = MonoPalette(Color(0xFF8A8A8A), Color(0xFF3A3A3A), Color(0xFF2A2A2A), Color(0xFFF2F2F2), Color(0xFF0E0E0E), false)
@@ -71,9 +74,10 @@ private val FallbackAccentLight = Color(0xFF1A5FD0) to Color(0xFFFFFFFF)
 
 val LocalMonoPalette = staticCompositionLocalOf { DarkPalette }
 
-private fun palette(dark: Boolean, colorMode: ColorMode, context: android.content.Context): MonoPalette {
+private fun palette(dark: Boolean, colorMode: ColorMode, glassStrength: Float, context: android.content.Context): MonoPalette {
     val base = if (dark) DarkPalette else LightPalette
     if (colorMode == ColorMode.MONO) return base
+    if (colorMode == ColorMode.GLASS) return base.copy(glass = true, glassStrength = glassStrength)
     val (accent, onAccent) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val dyn = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         dyn.primary to dyn.onPrimary
@@ -104,6 +108,7 @@ fun MonoTheme(
     mode: ThemeMode,
     colorMode: ColorMode = ColorMode.MONO,
     fontId: String = "system",
+    glassStrength: Float = 0.5f,
     content: @Composable () -> Unit,
 ) {
     val dark = isDark(mode)
@@ -119,7 +124,7 @@ fun MonoTheme(
         // Text outside a Surface would otherwise default to black.
         CompositionLocalProvider(
             LocalIsDark provides dark,
-            LocalMonoPalette provides palette(dark, colorMode, context),
+            LocalMonoPalette provides palette(dark, colorMode, glassStrength, context),
             LocalContentColor provides scheme.onBackground,
             content = content,
         )

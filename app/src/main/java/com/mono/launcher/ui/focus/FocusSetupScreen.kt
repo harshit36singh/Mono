@@ -1,6 +1,5 @@
 package com.mono.launcher.ui.focus
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,6 +29,7 @@ import com.mono.launcher.data.AppEntry
 import com.mono.launcher.ui.common.PrimaryButton
 import com.mono.launcher.ui.common.RoundCheck
 import com.mono.launcher.ui.common.TextAction
+import com.mono.launcher.ui.theme.screen
 
 /** Shown the first time focus is started with no apps chosen, since it would otherwise hide nothing. */
 @Composable
@@ -46,7 +46,7 @@ fun FocusSetupScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(c.background)
+            .screen()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 28.dp, vertical = 24.dp),
     ) {

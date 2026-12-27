@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mono.launcher.ui.theme.Mono
+import com.mono.launcher.ui.theme.panel
 
 /** Primary action: 52dp pill, inverted (text-colour fill). */
 @Composable
@@ -91,8 +92,7 @@ fun SettingGroup(modifier: Modifier = Modifier, contentPadding: Int = 4, content
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface)
+            .panel(RoundedCornerShape(20.dp), MaterialTheme.colorScheme.surface)
             .padding(vertical = contentPadding.dp),
         content = content,
     )

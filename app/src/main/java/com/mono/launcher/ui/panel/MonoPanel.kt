@@ -55,6 +55,7 @@ import com.mono.launcher.ui.common.LineIcon
 import com.mono.launcher.ui.common.LineIconSpec
 import com.mono.launcher.ui.common.rememberHaptics
 import com.mono.launcher.ui.theme.Mono
+import com.mono.launcher.ui.theme.panel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -104,8 +105,7 @@ fun MonoPanel(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                .background(c.surface)
+                .panel(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp), c.surface)
                 // Swallow taps on the sheet; swipe up to close.
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
                 .pointerInput(Unit) {
@@ -205,7 +205,7 @@ private fun QuickTile(t: Tile, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(56.dp).clip(CircleShape).background(if (t.on) p.accent else c.surfaceContainer),
+            Modifier.size(56.dp).then(if (t.on) Modifier.clip(CircleShape).background(p.accent) else Modifier.panel(CircleShape, c.surfaceContainer)),
             contentAlignment = Alignment.Center,
         ) { LineIcon(t.icon, 22.dp, if (t.on) p.onAccent else c.onSurface) }
         Text(

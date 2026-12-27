@@ -1,6 +1,7 @@
 package com.mono.launcher
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -10,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,9 +25,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mono.launcher.data.ColorMode
 import com.mono.launcher.data.IconCache
 import com.mono.launcher.ui.HomeViewModel
 import com.mono.launcher.ui.Overlay
@@ -42,6 +47,7 @@ import com.mono.launcher.ui.settings.SettingsScreen
 import com.mono.launcher.ui.sheets.AppActionsSheet
 import com.mono.launcher.ui.sheets.AppSheetActions
 import com.mono.launcher.ui.sheets.RenameDialog
+import com.mono.launcher.ui.theme.Mono
 import com.mono.launcher.ui.theme.MonoTheme
 import com.mono.launcher.widget.LocalWidgetHost
 import com.mono.launcher.widget.WidgetFlow
@@ -67,12 +73,20 @@ class MainActivity : ComponentActivity() {
         })
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
-            MonoTheme(state.settings.theme, state.settings.colorMode, state.settings.fontId) {
+            MonoTheme(state.settings.theme, state.settings.colorMode, state.settings.fontId, state.settings.glassStrength) {
                 val dark = isDark(state.settings.theme)
                 LaunchedEffect(dark) {
                     val transparent = Color.Transparent.toArgb()
                     val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
                     enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                }
+                val overlay by vm.overlay.collectAsStateWithLifecycle()
+                val blurWallpaper = state.settings.colorMode == ColorMode.GLASS && overlay != Overlay.None
+                LaunchedEffect(blurWallpaper) {
+                    // Ignored by phones that turn window blur off (e.g. in battery saver).
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        window.setBackgroundBlurRadius(if (blurWallpaper) (24 * resources.displayMetrics.density).toInt() else 0)
+                    }
                 }
                 CompositionLocalProvider(LocalIconCache provides iconCache, LocalWidgetHost provides widgetHosts) {
                     MonoRoot(vm, widgets)
@@ -143,7 +157,9 @@ private fun MonoRoot(vm: HomeViewModel, widgets: WidgetFlow) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        HomeScreen(state, homeActions, resetTick)
+        // Glass layers sit over a blurred Home (a no-op before Android 12).
+        val blur by animateDpAsState(if (Mono.palette.glass && overlay != Overlay.None) 24.dp else 0.dp, tween(200), label = "homeBlur")
+        Box(if (blur > 0.dp) Modifier.blur(blur) else Modifier) { HomeScreen(state, homeActions, resetTick) }
 
         AnimatedVisibility(
             visible = overlay == Overlay.Search,
