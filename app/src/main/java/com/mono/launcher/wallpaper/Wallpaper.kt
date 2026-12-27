@@ -18,13 +18,15 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Tabs in the wallpaper picker, matching the three styles. */
+enum class WallpaperGroup { MONO, COLOUR, GLASS }
+
 data class Wallpaper(
     val id: String,
     val name: String,
     @param:DrawableRes val fullRes: Int,
     @param:DrawableRes val thumbRes: Int,
-    /** Made for the Glass style; listed first while it is on. */
-    val glass: Boolean = false,
+    val group: WallpaperGroup,
 )
 
 enum class WallpaperTarget { HOME, LOCK, BOTH }

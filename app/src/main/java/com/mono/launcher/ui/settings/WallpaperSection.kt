@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,7 @@ import com.mono.launcher.ui.common.Segmented
 import com.mono.launcher.ui.home.ClockHeader
 import com.mono.launcher.wallpaper.Wallpaper
 import com.mono.launcher.wallpaper.WallpaperCatalog
+import com.mono.launcher.wallpaper.WallpaperGroup
 import com.mono.launcher.wallpaper.WallpaperTarget
 import com.mono.launcher.wallpaper.rememberResourceBitmap
 
@@ -60,13 +62,28 @@ import com.mono.launcher.wallpaper.rememberResourceBitmap
 @Composable
 fun WallpaperCarousel(selectedId: String?, onOpen: (Wallpaper) -> Unit) {
     val c = MaterialTheme.colorScheme
-    val glass = Mono.palette.glass
-    val wallpapers = remember(glass) { WallpaperCatalog.ordered(glassFirst = glass) }
+    val palette = Mono.palette
+    // Opens on the tab for the current style; switching style switches the tab.
+    val styleGroup = when {
+        palette.glass -> WallpaperGroup.GLASS
+        palette.colorful -> WallpaperGroup.COLOUR
+        else -> WallpaperGroup.MONO
+    }
+    var group by rememberSaveable(styleGroup) { mutableStateOf(styleGroup) }
+    val wallpapers = remember(group) { WallpaperCatalog.inGroup(group) }
     val state = rememberLazyListState()
-    LaunchedEffect(glass) {
+    LaunchedEffect(group) {
         val i = wallpapers.indexOfFirst { it.id == selectedId }
         state.scrollToItem(i.coerceAtLeast(0))
     }
+    Column {
+    Segmented(
+        WallpaperGroup.entries,
+        group,
+        { when (it) { WallpaperGroup.MONO -> "Mono"; WallpaperGroup.COLOUR -> "Colour"; WallpaperGroup.GLASS -> "Glass" } },
+        { group = it },
+        Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp),
+    )
     LazyRow(
         state = state,
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
@@ -98,6 +115,7 @@ fun WallpaperCarousel(selectedId: String?, onOpen: (Wallpaper) -> Unit) {
                 }
             }
         }
+    }
     }
 }
 
