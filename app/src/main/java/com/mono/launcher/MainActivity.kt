@@ -11,7 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,10 +25,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mono.launcher.data.ColorMode
 import com.mono.launcher.data.IconCache
@@ -49,6 +48,8 @@ import com.mono.launcher.ui.sheets.AppSheetActions
 import com.mono.launcher.ui.sheets.RenameDialog
 import com.mono.launcher.ui.theme.Mono
 import com.mono.launcher.ui.theme.MonoTheme
+import com.mono.launcher.wallpaper.LocalFrost
+import com.mono.launcher.wallpaper.rememberFrost
 import com.mono.launcher.widget.LocalWidgetHost
 import com.mono.launcher.widget.WidgetFlow
 import com.mono.launcher.widget.WidgetHostManager
@@ -157,9 +158,20 @@ private fun MonoRoot(vm: HomeViewModel, widgets: WidgetFlow) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        // Glass layers sit over a blurred Home (a no-op before Android 12).
-        val blur by animateDpAsState(if (Mono.palette.glass && overlay != Overlay.None) 24.dp else 0.dp, tween(200), label = "homeBlur")
-        Box(if (blur > 0.dp) Modifier.blur(blur) else Modifier) { HomeScreen(state, homeActions, resetTick) }
+        // Glass layers are see-through, so Home fades out behind them. Blurring Home instead
+        // costs a full-screen blur per frame and makes opening a layer stutter.
+        val homeAlpha = animateFloatAsState(
+            when {
+                !Mono.palette.glass || overlay == Overlay.None -> 1f
+                overlay is Overlay.Actions || overlay is Overlay.Rename || overlay == Overlay.Panel -> 0.3f
+                else -> 0f
+            },
+            tween(150),
+            label = "homeAlpha",
+        )
+        CompositionLocalProvider(LocalFrost provides rememberFrost(state.settings, Mono.palette.glass)) {
+            Box(Modifier.graphicsLayer { alpha = homeAlpha.value }) { HomeScreen(state, homeActions, resetTick) }
+        }
 
         AnimatedVisibility(
             visible = overlay == Overlay.Search,

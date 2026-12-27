@@ -53,6 +53,9 @@ data class Settings(
     val calendarOnHome: Boolean = false,
     /** Id of the bundled wallpaper last applied from Mono, if any. */
     val wallpaperId: String? = null,
+    /** Bundled wallpaper Mono put on Home, and the system's id for it (see Frost.kt). */
+    val homeWallpaperId: String? = null,
+    val homeWallpaperSystemId: Int = -1,
     /** AppWidgetHost id of the widget on Home, or -1 for none. */
     val widgetId: Int = -1,
     /** Widget sits below the favorites instead of above them. */

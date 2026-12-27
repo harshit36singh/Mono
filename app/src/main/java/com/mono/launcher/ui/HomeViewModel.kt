@@ -304,7 +304,13 @@ class HomeViewModel @Inject constructor(
 
     fun applyWallpaper(wallpaper: Wallpaper, target: WallpaperTarget, done: (Result<Unit>) -> Unit) = viewModelScope.launch {
         val result = wallpapers.apply(wallpaper, target)
-        if (result.isSuccess) settingsRepo.update { it.copy(wallpaperId = wallpaper.id) }
+        if (result.isSuccess) {
+            val systemId = wallpapers.homeSystemId()
+            settingsRepo.update {
+                val applied = it.copy(wallpaperId = wallpaper.id)
+                if (target == WallpaperTarget.LOCK) applied else applied.copy(homeWallpaperId = wallpaper.id, homeWallpaperSystemId = systemId)
+            }
+        }
         done(result)
     }
 }

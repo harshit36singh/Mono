@@ -34,6 +34,9 @@ enum class WallpaperTarget { HOME, LOCK, BOTH }
 /** Applies a bundled wallpaper through WallpaperManager (needs the normal SET_WALLPAPER permission). */
 @Singleton
 class WallpaperSetter @Inject constructor(@ApplicationContext private val context: Context) {
+    /** Call right after [apply] on Home, to recognise the wallpaper later. */
+    fun homeSystemId(): Int = homeWallpaperSystemId(context)
+
     suspend fun apply(wallpaper: Wallpaper, target: WallpaperTarget): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val which = when (target) {
