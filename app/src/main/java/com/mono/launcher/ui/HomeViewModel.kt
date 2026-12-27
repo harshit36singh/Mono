@@ -73,7 +73,7 @@ sealed interface Overlay {
     data class Actions(val app: AppEntry) : Overlay
     data class Rename(val app: AppEntry) : Overlay
     /** Short pause before opening an app marked as distracting. */
-    data class Nudge(val app: AppEntry, val bounds: Rect?, val options: Bundle?) : Overlay
+    data class Nudge(val app: AppEntry, val open: () -> Unit) : Overlay
     /** Mono's swipe-down panel. */
     data object Panel : Overlay
 }
@@ -195,15 +195,22 @@ class HomeViewModel @Inject constructor(
     // --- apps -----------------------------------------------------------------------------
 
     fun launch(app: AppEntry, bounds: Rect? = null, options: Bundle? = null): Boolean {
-        if (app.packageName in state.value.settings.distractingApps) {
-            _overlay.value = Overlay.Nudge(app, bounds, options)
+        if (isDistracting(app)) {
+            _overlay.value = Overlay.Nudge(app) { launchNow(app, bounds, options) }
             return true
         }
         return launchNow(app, bounds, options)
     }
 
-    /** Opens without the distraction pause (used by "Open anyway"). */
-    fun launchNow(app: AppEntry, bounds: Rect? = null, options: Bundle? = null): Boolean {
+    private fun isDistracting(app: AppEntry) = app.packageName in state.value.settings.distractingApps
+
+    /** Runs [open] straight away, or after the pause if the app is marked as distracting. */
+    private fun withPause(app: AppEntry, open: () -> Unit) {
+        if (isDistracting(app)) _overlay.value = Overlay.Nudge(app, open) else open()
+    }
+
+    /** Opens without the distraction pause. */
+    private fun launchNow(app: AppEntry, bounds: Rect? = null, options: Bundle? = null): Boolean {
         val ok = repo.launch(app, bounds, options)
         if (ok && _overlay.value != Overlay.Settings) _overlay.value = Overlay.None
         return ok
@@ -215,7 +222,7 @@ class HomeViewModel @Inject constructor(
     fun uninstall(app: AppEntry) = repo.uninstall(app)
 
     suspend fun shortcuts(app: AppEntry): List<ShortcutInfo> = withContext(Dispatchers.IO) { repo.shortcuts(app) }
-    fun launchShortcut(shortcut: ShortcutInfo) {
+    fun launchShortcut(app: AppEntry, shortcut: ShortcutInfo) = withPause(app) {
         repo.launchShortcut(shortcut)
         _overlay.value = Overlay.None
     }
@@ -252,11 +259,12 @@ class HomeViewModel @Inject constructor(
 
     // --- notifications & media ------------------------------------------------------------
 
-    fun openNotification(app: AppEntry) {
+    fun openNotification(app: AppEntry) = withPause(app) {
         if (notificationStore.open(app.packageName)) {
             notificationStore.dismissIfAutoCancel(app.packageName)
+            _overlay.value = Overlay.None
         } else {
-            launch(app)
+            launchNow(app)
         }
     }
 

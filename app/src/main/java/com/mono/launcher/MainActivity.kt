@@ -214,7 +214,7 @@ private fun MonoRoot(vm: HomeViewModel, widgets: WidgetFlow) {
                 NudgeScreen(
                     app = n.app,
                     seconds = state.settings.nudgeSeconds,
-                    onOpen = { vm.launchNow(n.app, n.bounds, n.options) },
+                    onOpen = n.open,
                     onCancel = vm::closeOverlay,
                 )
             }

@@ -59,7 +59,7 @@ import com.mono.launcher.ui.theme.Mono
 
 class AppSheetActions(
     val loadShortcuts: suspend (AppEntry) -> List<ShortcutInfo>,
-    val launchShortcut: (ShortcutInfo) -> Unit,
+    val launchShortcut: (AppEntry, ShortcutInfo) -> Unit,
     val toggleFavorite: (AppEntry) -> Unit,
     val rename: (AppEntry) -> Unit,
     val setHidden: (AppEntry, Boolean) -> Unit,
@@ -116,7 +116,7 @@ fun AppActionsSheet(
                                 .height(40.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(c.surfaceContainer)
-                                .clickable(role = Role.Button) { actions.launchShortcut(sc) }
+                                .clickable(role = Role.Button) { actions.launchShortcut(app, sc) }
                                 .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
