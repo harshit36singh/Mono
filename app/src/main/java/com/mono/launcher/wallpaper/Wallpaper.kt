@@ -23,6 +23,8 @@ data class Wallpaper(
     val name: String,
     @param:DrawableRes val fullRes: Int,
     @param:DrawableRes val thumbRes: Int,
+    /** Made for the Glass style; listed first while it is on. */
+    val glass: Boolean = false,
 )
 
 enum class WallpaperTarget { HOME, LOCK, BOTH }

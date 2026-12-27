@@ -60,17 +60,19 @@ import com.mono.launcher.wallpaper.rememberResourceBitmap
 @Composable
 fun WallpaperCarousel(selectedId: String?, onOpen: (Wallpaper) -> Unit) {
     val c = MaterialTheme.colorScheme
+    val glass = Mono.palette.glass
+    val wallpapers = remember(glass) { WallpaperCatalog.ordered(glassFirst = glass) }
     val state = rememberLazyListState()
-    LaunchedEffect(Unit) {
-        val i = WallpaperCatalog.all.indexOfFirst { it.id == selectedId }
-        if (i > 0) state.scrollToItem(i)
+    LaunchedEffect(glass) {
+        val i = wallpapers.indexOfFirst { it.id == selectedId }
+        state.scrollToItem(i.coerceAtLeast(0))
     }
     LazyRow(
         state = state,
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(WallpaperCatalog.all, key = { it.id }) { wp ->
+        items(wallpapers, key = { it.id }) { wp ->
             val on = wp.id == selectedId
             val thumb = rememberResourceBitmap(wp.thumbRes)
             Box(

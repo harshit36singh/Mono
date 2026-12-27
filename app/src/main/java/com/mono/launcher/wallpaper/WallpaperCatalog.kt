@@ -39,7 +39,18 @@ object WallpaperCatalog {
         Wallpaper("wp_swirling_white_smoke_plumes", "Swirling White Smoke Plumes", R.drawable.wp_swirling_white_smoke_plumes, R.drawable.wp_swirling_white_smoke_plumes_thumb),
         Wallpaper("wp_twilight_cliffside_village_by_the_sea", "Twilight Cliffside Village by the Sea", R.drawable.wp_twilight_cliffside_village_by_the_sea, R.drawable.wp_twilight_cliffside_village_by_the_sea_thumb),
         Wallpaper("wp_whale_skeleton_along_the_shoreline", "Whale Skeleton Along the Shoreline", R.drawable.wp_whale_skeleton_along_the_shoreline, R.drawable.wp_whale_skeleton_along_the_shoreline_thumb),
+        Wallpaper("wp_liquid_glass_ribbons", "Liquid Glass Ribbons", R.drawable.wp_liquid_glass_ribbons, R.drawable.wp_liquid_glass_ribbons_thumb, glass = true),
+        Wallpaper("wp_glowing_glass_orbs", "Glowing Glass Orbs", R.drawable.wp_glowing_glass_orbs, R.drawable.wp_glowing_glass_orbs_thumb, glass = true),
+        Wallpaper("wp_falling_sea_glass", "Falling Sea Glass", R.drawable.wp_falling_sea_glass, R.drawable.wp_falling_sea_glass_thumb, glass = true),
+        Wallpaper("wp_neon_rain_on_glass", "Neon Rain on Glass", R.drawable.wp_neon_rain_on_glass, R.drawable.wp_neon_rain_on_glass_thumb, glass = true),
+        Wallpaper("wp_glass_jellyfish", "Glass Jellyfish", R.drawable.wp_glass_jellyfish, R.drawable.wp_glass_jellyfish_thumb, glass = true),
+        Wallpaper("wp_blue_glacier_ice", "Blue Glacier Ice", R.drawable.wp_blue_glacier_ice, R.drawable.wp_blue_glacier_ice_thumb, glass = true),
+        Wallpaper("wp_stained_glass_garden", "Stained Glass Garden", R.drawable.wp_stained_glass_garden, R.drawable.wp_stained_glass_garden_thumb, glass = true),
+        Wallpaper("wp_smoked_glass_edges", "Smoked Glass Edges", R.drawable.wp_smoked_glass_edges, R.drawable.wp_smoked_glass_edges_thumb, glass = true),
     )
+
+    /** Glass wallpapers lead in the Glass style and close the list in the others. */
+    fun ordered(glassFirst: Boolean): List<Wallpaper> = if (glassFirst) all.sortedByDescending { it.glass } else all
 
     fun byId(id: String?): Wallpaper? = all.firstOrNull { it.id == id }
 }
