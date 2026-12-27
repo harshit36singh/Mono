@@ -1,6 +1,7 @@
 package com.mono.launcher.ui.panel
 
 import androidx.activity.compose.BackHandler
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -121,7 +122,7 @@ fun MonoPanel(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                 Text("Quick settings", fontSize = 22.sp, modifier = Modifier.weight(1f))
                 if (focus.active) {
-                    val until = focus.until?.format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+                    val until = focus.until?.format(DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", Locale.getDefault()))
                     Text("Focus${until?.let { " · until $it" } ?: ""}", fontSize = 13.sp, color = Mono.palette.accent)
                 }
             }
