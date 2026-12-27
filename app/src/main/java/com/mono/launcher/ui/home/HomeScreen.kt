@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.mono.launcher.data.AppEntry
+import com.mono.launcher.notifications.notificationSource
 import com.mono.launcher.data.AppKey
 import com.mono.launcher.data.GestureAction
 import com.mono.launcher.data.RailSide
@@ -83,7 +84,7 @@ class HomeActions(
     val openSettings: () -> Unit,
     val openPanel: () -> Unit,
     val openNotification: (AppEntry) -> Unit,
-    val dismissNotification: (String) -> Unit,
+    val dismissNotification: (AppEntry) -> Unit,
     val reorderFavorites: (List<AppKey>) -> Unit,
     val mediaPrevious: () -> Unit,
     val mediaPlayPause: () -> Unit,
@@ -286,11 +287,11 @@ private fun Favorites(state: HomeUiState, actions: HomeActions, launch: (AppEntr
             val isDragged = dragging == key
             AppRow(
                 app = app,
-                notification = state.notifications[app.packageName],
+                notification = state.notifications[app.notificationSource],
                 iconStyle = settings.iconStyle,
                 fontScale = settings.fontScale,
                 onOpenNotification = { actions.openNotification(app) },
-                onDismissNotification = { actions.dismissNotification(app.packageName) },
+                onDismissNotification = { actions.dismissNotification(app) },
                 extraActions = moveActions(key),
                 modifier = Modifier
                     .zIndex(if (isDragged) 1f else 0f)

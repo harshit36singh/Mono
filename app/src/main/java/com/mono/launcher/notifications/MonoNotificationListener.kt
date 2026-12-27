@@ -4,6 +4,9 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.Process
+import android.os.UserHandle
+import android.os.UserManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -39,6 +42,12 @@ class MonoNotificationListener : NotificationListenerService() {
         runCatching { cancelNotifications(keys.toTypedArray()) }
     }
 
+    private fun serialOf(user: UserHandle): Long {
+        val users = getSystemService(UserManager::class.java)
+        // Notifications sent to all users carry no real profile; show them on the main copy.
+        return users.getSerialNumberForUser(user).takeIf { it >= 0 } ?: users.getSerialNumberForUser(Process.myUserHandle())
+    }
+
     private fun rebuild() {
         val active = runCatching { activeNotifications }.getOrNull() ?: return
         val ranking = runCatching { currentRanking }.getOrNull()
@@ -55,7 +64,7 @@ class MonoNotificationListener : NotificationListenerService() {
                 flags and Notification.FLAG_FOREGROUND_SERVICE == 0 &&
                 !silent
         }
-        val map = visible.groupBy { it.packageName }.mapValues { (pkg, list) ->
+        val map = visible.groupBy { NotificationSource(it.packageName, serialOf(it.user)) }.mapValues { (source, list) ->
             val latest = list.maxBy { it.postTime }
             val extras = latest.notification.extras
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -63,7 +72,7 @@ class MonoNotificationListener : NotificationListenerService() {
                 ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty()
             NotificationState(
                 key = latest.key,
-                packageName = pkg,
+                source = source,
                 title = title,
                 text = text.lineSequence().firstOrNull().orEmpty(),
                 postedAt = latest.postTime,

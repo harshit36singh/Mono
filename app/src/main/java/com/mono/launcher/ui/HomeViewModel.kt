@@ -20,8 +20,10 @@ import com.mono.launcher.data.Settings
 import com.mono.launcher.data.SettingsRepository
 import com.mono.launcher.media.MediaRepository
 import com.mono.launcher.media.MediaState
+import com.mono.launcher.notifications.NotificationSource
 import com.mono.launcher.notifications.NotificationState
 import com.mono.launcher.notifications.NotificationStore
+import com.mono.launcher.notifications.notificationSource
 import com.mono.launcher.wallpaper.Wallpaper
 import com.mono.launcher.wallpaper.WallpaperSetter
 import com.mono.launcher.wallpaper.WallpaperTarget
@@ -61,7 +63,7 @@ data class HomeUiState(
     val loaded: Boolean = false,
     val settings: Settings = Settings(),
     val apps: AppLists = AppLists(),
-    val notifications: Map<String, NotificationState> = emptyMap(),
+    val notifications: Map<NotificationSource, NotificationState> = emptyMap(),
     val media: MediaState? = null,
     val focus: FocusState = FocusState(false),
 )
@@ -128,7 +130,7 @@ class HomeViewModel @Inject constructor(
     val state: StateFlow<HomeUiState> = combine(
         appLists,
         settingsRepo.settings,
-        notificationStore.byPackage,
+        notificationStore.bySource,
         mediaRepo.state,
         focusState,
     ) { lists, settings, notifs, media, focus ->
@@ -137,7 +139,7 @@ class HomeViewModel @Inject constructor(
             loaded = true,
             settings = settings,
             apps = lists,
-            notifications = notifs.filterKeys { it !in settings.mutedPackages && it !in focusHide },
+            notifications = notifs.filterKeys { it.packageName !in settings.mutedPackages && it.packageName !in focusHide },
             media = media.takeIf { settings.showMediaCard },
             focus = focus,
         )
@@ -270,15 +272,15 @@ class HomeViewModel @Inject constructor(
     // --- notifications & media ------------------------------------------------------------
 
     fun openNotification(app: AppEntry) = withPause(app) {
-        if (notificationStore.open(app.packageName)) {
-            notificationStore.dismissIfAutoCancel(app.packageName)
+        if (notificationStore.open(app.notificationSource)) {
+            notificationStore.dismissIfAutoCancel(app.notificationSource)
             _overlay.value = Overlay.None
         } else {
             launchNow(app)
         }
     }
 
-    fun dismissNotification(packageName: String) = notificationStore.dismiss(packageName)
+    fun dismissNotification(app: AppEntry) = notificationStore.dismiss(app.notificationSource)
 
     fun toggleMute(packageName: String) = updateSettings { s ->
         s.copy(mutedPackages = if (packageName in s.mutedPackages) s.mutedPackages - packageName else s.mutedPackages + packageName)
